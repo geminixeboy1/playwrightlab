@@ -1,0 +1,33 @@
+{
+  "name": "playwright-feature-course",
+  "version": "1.0.0",
+  "description": "A clean one-feature-per-page Playwright course with dedicated practice targets.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "playwright test tests/00-course-pages.spec.js --project=chromium",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:debug": "PWDEBUG=1 playwright test",
+    "test:report": "playwright show-report",
+    "codegen": "playwright codegen http://localhost:3100/#course/npx-playwright-test",
+    "lab:course": "playwright test tests/00-course-pages.spec.js --project=chromium"
+  },
+  "keywords": [
+    "playwright",
+    "testing",
+    "node",
+    "saas",
+    "lab"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.0.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1"
+  }
+}

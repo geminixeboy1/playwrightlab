@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Playwright Feature Course</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body class="course-only">
+    <aside class="sidebar" id="appSidebar">
+      <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">‹</button>
+      <a class="brand" href="#course/npx-playwright-test" aria-label="Playwright Feature Course home">
+        <span class="brand-mark">PW</span>
+        <span class="sidebar-text"><strong>Playwright Course</strong><small>One feature per page</small></span>
+      </a>
+      <nav aria-label="Course navigation">
+        <a href="#course/npx-playwright-test">Start</a>
+        <a href="#course/getbyrole">Locators</a>
+        <a href="#course/tohavetitle">Assertions</a>
+        <a href="#course/request-get">API</a>
+        <a href="#course/playwright-test-ui">Debug</a>
+      </nav>
+      <div class="account">
+        <span>Progressive lab</span>
+        <strong id="courseProgress">1 lesson ready</strong>
+      </div>
+      <div class="sidebar-resizer" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar"></div>
+    </aside>
+
+    <main>
+      <section class="course-shell" id="course" aria-labelledby="courseTitle">
+        <aside class="course-rail" id="courseRail" aria-label="Playwright course lessons">
+          <p class="eyebrow">Guided path</p>
+          <h1 id="courseTitle">Playwright feature course</h1>
+          <label class="method-search">
+            <span>Search methods</span>
+            <input id="methodSearch" type="search" placeholder="type a method name">
+          </label>
+          <div id="courseNav" class="course-nav"></div>
+          <div class="course-rail-resizer" id="courseRailResizer" role="separator" aria-orientation="vertical" aria-label="Resize course lesson tree"></div>
+        </aside>
+        <article class="course-page" aria-live="polite">
+          <div class="course-header">
+            <div>
+              <p class="eyebrow" id="lessonLevel">Beginner</p>
+              <p class="method-badge" id="lessonMethod">method</p>
+              <h2 id="lessonTitle">Loading lesson</h2>
+            </div>
+            <span id="lessonCounter" class="lesson-counter">1 / 1</span>
+          </div>
+          <p id="lessonGoal" class="lesson-goal"></p>
+          <div class="method-help">
+            <button class="icon-button info-button" id="methodInfoButton" type="button" aria-expanded="false" aria-controls="methodInfoPanel" aria-label="Show method information">i</button>
+            <button class="icon-button expected-button" id="expectedResultButton" type="button" aria-expanded="false" aria-controls="expectedResultPanel" aria-label="Expected Result" title="Expected Result">✓</button>
+            <div class="method-info-panel" id="methodInfoPanel" hidden>
+              <h3>About this method</h3>
+              <p id="lessonInfo"></p>
+            </div>
+            <div class="method-info-panel expected-result-panel" id="expectedResultPanel" hidden>
+              <h3>Expected Result</h3>
+              <p id="lessonExpectedResult"></p>
+            </div>
+          </div>
+          <div class="lesson-layout">
+            <section aria-labelledby="lessonStepsTitle">
+              <h3 id="lessonStepsTitle">What to do</h3>
+              <ol id="lessonSteps" class="lesson-steps"></ol>
+            </section>
+            <section aria-labelledby="lessonTargetTitle">
+              <h3 id="lessonTargetTitle">Practice target</h3>
+              <div id="lessonTarget" class="lesson-target"></div>
+            </section>
+          </div>
+          <section aria-labelledby="lessonCodeTitle">
+            <div class="code-header">
+              <h3 id="lessonCodeTitle">Playwright code to try</h3>
+              <button class="button secondary" id="toggleCode" type="button" aria-expanded="false" aria-controls="codePanel">Show code</button>
+            </div>
+            <pre class="code-panel" id="codePanel" hidden><code id="lessonCode"></code></pre>
+          </section>
+          <div class="course-actions">
+            <button class="button secondary" id="previousLesson" type="button">Previous</button>
+            <button class="button" id="nextLesson" type="button">Next</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <dialog id="loginDialog">
+      <form method="dialog" id="loginForm">
+        <h2>Sign in</h2>
+        <label>Email<input name="email" type="email" value="admin@playwrightlab.dev"></label>
+        <label>Password<input name="password" type="password" value="playwright"></label>
+        <menu>
+          <button value="cancel" class="button secondary">Cancel</button>
+          <button value="default" class="button">Continue</button>
+        </menu>
+        <p id="loginStatus" role="status"></p>
+      </form>
+    </dialog>
+
+    <script src="/course.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
