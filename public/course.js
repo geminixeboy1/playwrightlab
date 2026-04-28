@@ -92,6 +92,67 @@ function methodInfo(method) {
   return infos[method];
 }
 
+function expectedResultFor(method, title) {
+  if (method === 'npx playwright test') {
+    return 'The terminal run should complete and print a Playwright summary showing passed, failed, or skipped tests with an HTML report available when configured.';
+  }
+  if (method.startsWith('expect(') || method.startsWith('expect.')) {
+    return `The assertion for ${method} should pass after Playwright waits for the expected condition. If the condition is wrong, the test report should show a clear assertion error.`;
+  }
+  if (method.startsWith('page.getBy') || method === 'page.locator()' || method.startsWith('locator.') || method.startsWith('frameLocator.') || method.startsWith('frame.')) {
+    return `The ${method} sample should find the intended target, perform the focused action or read, and finish with the visible assertion passing.`;
+  }
+  if (method.startsWith('page.keyboard.') || method.startsWith('page.mouse.') || method.startsWith('page.touchscreen.')) {
+    return `The low-level input action should update the practice target status or focused input, proving that ${method} reached the browser page.`;
+  }
+  if (method.startsWith('page.waitForEvent') || method.startsWith('page.waitFor') || method.startsWith('context.waitForEvent')) {
+    return `The wait should be started before the trigger action, then resolve when the matching event or condition occurs without relying on a fixed sleep.`;
+  }
+  if (method.includes('route') || method.startsWith('route.')) {
+    return `The routed request should be intercepted as intended, then mocked, continued, aborted, or inspected, and the page should show the matching network result.`;
+  }
+  if (method.startsWith('request.') || method.startsWith('response.')) {
+    return `The API call or response read should complete successfully and expose the expected status, headers, body, or metadata for assertion.`;
+  }
+  if (method.startsWith('browser.') || method.startsWith('chromium.') || method.startsWith('firefox.') || method.startsWith('webkit.') || method.startsWith('context.')) {
+    return `The browser or context operation should complete without leaking state, and any created page, context, cookie, permission, or artifact should match the sample assertion.`;
+  }
+  if (method.startsWith('test.') || method === 'test()') {
+    return `The Playwright Test runner should apply ${method} to the test structure, setup, metadata, or execution mode exactly as shown in the sample.`;
+  }
+  if (method.startsWith('dialog.')) {
+    return 'The dialog event should be captured, its details should be readable, and the dialog should be accepted or dismissed so the test can continue.';
+  }
+  if (method.startsWith('download.')) {
+    return 'The download should be captured from the user action, then its path, filename, URL, page, failure state, or cleanup action should be available.';
+  }
+  if (method.startsWith('fileChooser.') || method.includes('filechooser')) {
+    return 'The file chooser should be captured before the upload action, and selected files or chooser metadata should match the sample.';
+  }
+  if (method.startsWith('consoleMessage.')) {
+    return 'The console event should be captured and its type, text, arguments, location, or page should be readable for debugging assertions.';
+  }
+  if (method.startsWith('worker.')) {
+    return 'The worker should be created, captured from the page, and the selected worker API should return the expected URL, value, handle, or close behavior.';
+  }
+  if (method.startsWith('jsHandle.')) {
+    return 'The JavaScript handle should expose the browser-side value or property requested, and any handle created for practice should be disposed when finished.';
+  }
+  if (method.startsWith('elementHandle.')) {
+    return 'The element handle should act on the specific DOM element and complete the legacy handle operation shown in the sample.';
+  }
+  if (method.includes('coverage.')) {
+    return 'The Chromium coverage session should start or stop around the page flow and return coverage entries when collection is stopped.';
+  }
+  if (method.includes('clock.')) {
+    return 'The browser clock should move to the requested time state, allowing timer or date-dependent UI to be asserted without real waiting.';
+  }
+  if (method.includes('accessibility.')) {
+    return 'The accessibility snapshot should return the page accessibility tree so roles, names, and structure can be inspected.';
+  }
+  return `The ${title} lesson should run its focused ${method} sample and end with the expected UI, API, or Playwright object state verified.`;
+}
+
 function lesson(group, method, title, goal, steps, target, code, level, info) {
   const id = method.toLowerCase()
     .replace(/expect\((page|locator|value)\)\./g, '')
@@ -99,7 +160,7 @@ function lesson(group, method, title, goal, steps, target, code, level, info) {
     .replace(/[()'"]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  return { id, group, method, title, goal, steps, target, code, level, info: info || methodInfo(method) };
+  return { id, group, method, title, goal, steps, target, code, level, info: info || methodInfo(method), expectedResult: expectedResultFor(method, title) };
 }
 
 function referenceLessons(group, methods, level = 'Reference') {
@@ -390,7 +451,13 @@ function referenceContent(group, method) {
     return { ...base, code: "const jsHandle = await page.evaluateHandle(() => ({ plan: 'Enterprise' }));\n// Practice the selected JSHandle method here.\nawait jsHandle.dispose();" };
   }
   if (method.startsWith('elementHandle.')) {
-    return { ...base, target: '<div class="lesson-box"><button type="button">ElementHandle target</button></div>', code: "const elementHandle = await page.getByRole('button', { name: 'ElementHandle target' }).elementHandle();\n// Practice the selected ElementHandle method here.\nawait elementHandle.dispose?.();" };
+    return {
+      ...base,
+      goal: `${method} is a legacy ElementHandle workflow. Practice it against a concrete DOM control, then compare it with the modern Locator equivalent.`,
+      steps: ['Find the matching DOM element.', `Create an ElementHandle and call ${method}.`, 'Assert or inspect the result, then prefer Locator APIs in new tests.'],
+      target: fallbackTarget({ method, group }),
+      code: "const elementHandle = await page.getByRole('button', { name: 'Create workspace' }).elementHandle();\n// Practice the selected ElementHandle method here.\nawait elementHandle.dispose?.();"
+    };
   }
   return base;
 }
@@ -2130,7 +2197,7 @@ function fallbackCode(item) {
 const seenLessonIds = new Map();
 window.PLAYWRIGHT_COURSE.forEach((item) => {
   if (hasGenericInfoText(item.info)) item.info = fallbackMethodInfo(item);
-  if (hasGenericTargetText(item.target)) item.target = fallbackTarget(item);
+  if (hasGenericTargetText(item.target) || item.method.startsWith('elementHandle.')) item.target = fallbackTarget(item);
   if (hasPlaceholderCode(item.code)) item.code = fallbackCode(item);
   if (!item.id) {
     item.id = item.method.toLowerCase()

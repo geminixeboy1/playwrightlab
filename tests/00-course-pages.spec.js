@@ -7,6 +7,13 @@ async function expectSpecificMethodInfo(page) {
   await expect(page.locator('#lessonInfo')).not.toContainText('is practiced on this page');
 }
 
+async function expectExpectedResultPanel(page) {
+  await expect(page.locator('#expectedResultPanel')).toBeHidden();
+  await page.getByRole('button', { name: 'Expected Result' }).click();
+  await expect(page.locator('#expectedResultPanel')).toBeVisible();
+  await expect(page.locator('#lessonExpectedResult')).not.toBeEmpty();
+}
+
 test.describe('00 guided course pages', () => {
   test('lessons 1 through 10 have correct method pages and early code samples', async ({ page }) => {
     const firstTen = [
@@ -28,6 +35,7 @@ test.describe('00 guided course pages', () => {
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
       await expect(page.locator('#lessonTarget')).toBeVisible();
       await expectSpecificMethodInfo(page);
+      await expectExpectedResultPanel(page);
     }
 
     await page.goto('/#course/describe');
@@ -62,6 +70,7 @@ test.describe('00 guided course pages', () => {
       await expect(page.locator('#lessonLevel')).toHaveText(level);
       await expect(page.locator('#lessonTarget')).toBeVisible();
       await expectSpecificMethodInfo(page);
+      await expectExpectedResultPanel(page);
       await page.getByRole('button', { name: 'Show code' }).click();
       await expect(page.locator('#lessonCode')).toContainText(method.split('.').pop().replace('()', ''));
     }
@@ -97,6 +106,7 @@ test.describe('00 guided course pages', () => {
       await expect(page.locator('#lessonLevel')).toHaveText(level);
       await expect(page.locator('#lessonTarget')).toBeVisible();
       await expectSpecificMethodInfo(page);
+      await expectExpectedResultPanel(page);
     }
 
     await page.goto('/#course/setinputfiles');
@@ -150,6 +160,7 @@ test.describe('00 guided course pages', () => {
       await expect(page.locator('#lessonLevel')).toHaveText(level);
       await expect(page.locator('#lessonTarget')).toBeVisible();
       await expectSpecificMethodInfo(page);
+      await expectExpectedResultPanel(page);
     }
 
     await page.goto('/#course/tohavevalues');
@@ -211,6 +222,7 @@ test.describe('00 guided course pages', () => {
       await expect(page.locator('#lessonLevel')).toHaveText(level);
       await expect(page.locator('#lessonTarget')).toBeVisible();
       await expectSpecificMethodInfo(page);
+      await expectExpectedResultPanel(page);
     }
 
     await page.goto('/#course/expect-poll');
@@ -284,6 +296,7 @@ test.describe('00 guided course pages', () => {
       await expect(page.locator('#lessonLevel')).toHaveText(level);
       await expect(page.locator('#lessonTarget')).toBeVisible();
       await expectSpecificMethodInfo(page);
+      await expectExpectedResultPanel(page);
       await page.getByRole('button', { name: 'Show code' }).click();
       await expect(page.locator('#lessonCode')).not.toContainText('Replace the placeholder');
     }
@@ -384,6 +397,7 @@ test.describe('00 guided course pages', () => {
       await expect(page.locator('#lessonLevel')).toHaveText(level);
       await expect(page.locator('#lessonTarget')).toBeVisible();
       await expectSpecificMethodInfo(page);
+      await expectExpectedResultPanel(page);
       await page.getByRole('button', { name: 'Show code' }).click();
       await expect(page.locator('#lessonCode')).not.toContainText('Replace the placeholder');
     }
@@ -427,7 +441,8 @@ test.describe('00 guided course pages', () => {
       level: lesson.level,
       target: lesson.target,
       code: lesson.code,
-      info: lesson.info
+      info: lesson.info,
+      expectedResult: lesson.expectedResult
     })));
 
     expect(lessons).toHaveLength(216);
@@ -438,6 +453,7 @@ test.describe('00 guided course pages', () => {
       expect(lesson.info).not.toContain('The example shows the normal object');
       expect(lesson.info).not.toContain('complete enough to paste');
       expect(lesson.info).not.toContain('is practiced on this page');
+      expect(lesson.expectedResult, `${lesson.number} ${lesson.method} expected result`).toBeTruthy();
       expect(lesson.target).not.toContain('Use the code sample below with this course page');
       expect(lesson.code).not.toContain('Practice the selected');
       expect(lesson.code).not.toContain('Then call');
@@ -449,10 +465,36 @@ test.describe('00 guided course pages', () => {
       await expect(page.locator('#lessonLevel')).toHaveText(lesson.level);
       await expect(page.locator('#lessonTarget')).toBeVisible();
       await expectSpecificMethodInfo(page);
+      await expectExpectedResultPanel(page);
       await page.getByRole('button', { name: 'Show code' }).click();
       await expect(page.locator('#lessonCode')).not.toContainText('Practice the selected');
       await expect(page.locator('#lessonCode')).not.toContainText('Then call');
       await expect(page.locator('#lessonCode')).not.toContainText('Replace the placeholder');
+    }
+  });
+
+  test('elementHandle form methods expose targets that match their code samples', async ({ page }) => {
+    await page.goto('/#course/npx-playwright-test');
+    const lessons = [
+      ['check', 'Email alerts'],
+      ['uncheck', 'Email alerts'],
+      ['fill', 'Command input'],
+      ['press', 'Command input'],
+      ['focus', 'Command input'],
+      ['selectOption', 'Region'],
+      ['setInputFiles', 'Upload evidence']
+    ];
+
+    for (const [name, accessibleName] of lessons) {
+      const lesson = await page.evaluate((methodName) => {
+        return window.PLAYWRIGHT_COURSE.find((item) => item.method === `elementHandle.${methodName}()`);
+      }, name);
+
+      await page.goto(`/#course/${lesson.id}`);
+      await expect(page.locator('#lessonMethod')).toHaveText(`elementHandle.${name}()`);
+      await expect(page.getByLabel(accessibleName)).toBeVisible();
+      await page.getByRole('button', { name: 'Show code' }).click();
+      await expect(page.locator('#lessonCode')).toContainText(accessibleName);
     }
   });
 
